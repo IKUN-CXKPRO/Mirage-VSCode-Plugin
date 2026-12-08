@@ -4,7 +4,7 @@ import * as fs from 'node:fs/promises';
 export async function run(){
   const extension=vscode.extensions.getExtension('ikun-cxkpro.mirage-vscode');assert.ok(extension);
   const api=await extension.activate();assert.ok(api.manager.devices.length>0,'Real Mirage devices must exist');
-  const all=await vscode.commands.getCommands(true);for(const cmd of ['showSimulator','showDeviceLogs','captureScreenshot','restartDevice'])assert.ok(all.includes('mirage.'+cmd));
+  const all=await vscode.commands.getCommands(true);for(const cmd of ['showSimulator','showDeviceLogs','captureScreenshot','restartDevice','connectAstroBox','installViaAstroBox','showAstroBoxQueue'])assert.ok(all.includes('mirage.'+cmd));
   await vscode.commands.executeCommand('mirage.simulator.focus');
   // Allow actual webview binary VNC and native OutputChannel discovery to initialize.
   const until=Date.now()+20000;
