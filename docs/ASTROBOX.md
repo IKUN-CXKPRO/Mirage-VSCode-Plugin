@@ -44,7 +44,7 @@ API responses are capped at 2 MiB; ordinary requests have 10 s timeouts, upload 
 - Native VS Code SecretStorage identity, signed challenge/session, device and queue reads passed.
 - 15 saved devices returned; 0 connected at verification time.
 - A dedicated harmless test text file was uploaded and deleted using the real API.
-- With no connected device, the actual install flow rejects before upload/enqueue.
+- The install flow rejects before upload/enqueue when no connected target is available; no real enqueue was exercised.
 - No resource was installed on a user device. Real device installation/progress is not marked verified.
 - Protocol tests cover crypto signature verification, pairing denial, concurrent authentication, session refresh, secret stripping, file bytes/multipart, explicit target ID, task response, cleanup, URL restrictions, cancellation and no retry after ambiguous enqueue.
 - Existing real Mirage framebuffer/log/switch/hide tests continue to pass.
