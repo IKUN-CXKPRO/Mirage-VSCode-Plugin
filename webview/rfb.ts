@@ -60,7 +60,7 @@ export class Rfb {
           const ctx=this.canvas.getContext('2d')!;
           if(encoding===0) {
             const pixels=await this.read(w*h*4);for(let a=3;a<pixels.length;a+=4) pixels[a]=255;
-            if(w&&h) ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),w,h),x,y);
+            if(w&&h) ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),w,h),x,y);
           } else if(encoding===1) {
             const source=new DataView((await this.read(4)).buffer),sx=source.getUint16(0),sy=source.getUint16(2);
             if(sx+w>this.width||sy+h>this.height) throw new Error('Invalid CopyRect');

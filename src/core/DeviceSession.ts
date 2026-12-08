@@ -10,7 +10,7 @@ export class DeviceSession {
   get signature() {return JSON.stringify(this.device.runtime);}
   private async monitor() {
     if(this.closed) throw new Error('Device session closed');
-    if(!this.device.runtime||await processState(this.device.runtime)!=='running')throw new Error('Device is not running');
+    if(!this.device.runtime||(!this.qmp&&await processState(this.device.runtime)!=='running'))throw new Error('Device is not running');
     const endpoint=endpoints(this.device.runtime,this.device.id).qmpAux;
     if(!endpoint)throw new Error('Mirage runtime has no auxiliary QMP; update Mirage.');
     return this.qmp??=await QmpClient.open(endpoint);

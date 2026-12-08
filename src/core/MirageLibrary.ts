@@ -70,7 +70,7 @@ export class MirageLibrary {
   }
   async devices():Promise<Device[]> {
     const dirs=await fs.readdir(path.join(this.root,'Devices')).catch(()=>[]);
-    const out=await Promise.all(dirs.filter(d=>UUID.test(d)).map(async dir=>{
+    const out=await Promise.all(dirs.filter(d=>UUID.test(d)).map(async (dir):Promise<Device|undefined>=>{
       const directory=path.join(this.root,'Devices',dir);
       const raw=await readJSON(path.join(directory,'device.json'));
       if(!raw||typeof raw.id!=='string'||raw.id.toLowerCase()!==dir.toLowerCase()||typeof raw.name!=='string') return;

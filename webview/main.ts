@@ -81,4 +81,4 @@ window.onmessage=e=>{
   }
 };
 window.addEventListener('beforeunload',()=>{release();rfb?.dispose();});
-vscode.postMessage({type:'ready'});
+vscode.postMessage({type:'ready',origin:window.location.origin});
