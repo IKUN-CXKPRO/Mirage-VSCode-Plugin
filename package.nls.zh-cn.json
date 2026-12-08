@@ -1,0 +1,18 @@
+{
+  "command.showSimulator": "显示模拟器",
+  "command.refreshDevices": "刷新设备",
+  "command.selectDevice": "选择设备",
+  "command.startDevice": "启动设备",
+  "command.stopDevice": "停止设备",
+  "command.restartDevice": "重启设备",
+  "command.reconnectDevice": "重新连接设备",
+  "command.captureScreenshot": "截图",
+  "command.showDeviceLogs": "显示设备日志",
+  "command.openLogDirectory": "打开日志目录",
+  "command.openSettings": "打开设置",
+  "command.pauseLogs": "暂停 / 恢复日志",
+  "command.clearLogs": "清空日志输出",
+  "command.openLogFile": "打开原始日志",
+  "command.layoutHelp": "移动到辅助侧边栏",
+  "view.simulator": "模拟器"
+}

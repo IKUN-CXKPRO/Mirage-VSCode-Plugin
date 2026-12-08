@@ -1,0 +1,206 @@
+{
+  "name": "mirage-vscode",
+  "displayName": "Mirage for VS Code",
+  "description": "Live Mirage virtual devices, touch controls and native device logs.",
+  "version": "0.1.0",
+  "publisher": "ikun-cxkpro",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "mirage.showSimulator",
+        "title": "%command.showSimulator%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.refreshDevices",
+        "title": "%command.refreshDevices%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.selectDevice",
+        "title": "%command.selectDevice%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.startDevice",
+        "title": "%command.startDevice%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.stopDevice",
+        "title": "%command.stopDevice%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.restartDevice",
+        "title": "%command.restartDevice%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.reconnectDevice",
+        "title": "%command.reconnectDevice%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.captureScreenshot",
+        "title": "%command.captureScreenshot%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.showDeviceLogs",
+        "title": "%command.showDeviceLogs%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.openLogDirectory",
+        "title": "%command.openLogDirectory%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.openSettings",
+        "title": "%command.openSettings%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.pauseLogs",
+        "title": "%command.pauseLogs%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.clearLogs",
+        "title": "%command.clearLogs%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.openLogFile",
+        "title": "%command.openLogFile%",
+        "category": "Mirage"
+      },
+      {
+        "command": "mirage.layoutHelp",
+        "title": "%command.layoutHelp%",
+        "category": "Mirage"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mirage",
+          "title": "Mirage",
+          "icon": "resources/mirage.svg"
+        }
+      ]
+    },
+    "views": {
+      "mirage": [
+        {
+          "type": "webview",
+          "id": "mirage.simulator",
+          "name": "%view.simulator%"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Mirage",
+      "properties": {
+        "mirage.libraryPath": {
+          "type": "string",
+          "default": "",
+          "description": "Mirage Library override; empty uses Mirage configuration.",
+          "scope": "machine"
+        },
+        "mirage.cliPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to miragectl; empty searches PATH and the Mirage source build.",
+          "scope": "machine"
+        },
+        "mirage.executablePath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional QEMU binary used by miragectl boot.",
+          "scope": "machine"
+        },
+        "mirage.sourcePath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Mirage source checkout for built-in profile metadata and CLI discovery.",
+          "scope": "machine"
+        },
+        "mirage.autoConnect": {
+          "type": "boolean",
+          "default": true,
+          "description": "Connect selected running device automatically.",
+          "scope": "window"
+        },
+        "mirage.autoReconnect": {
+          "type": "boolean",
+          "default": true,
+          "description": "Reconnect after transport failure or VM reboot.",
+          "scope": "window"
+        },
+        "mirage.showDeviceFrame": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a minimal device frame.",
+          "scope": "window"
+        },
+        "mirage.log.historyLines": {
+          "type": "number",
+          "default": 1000,
+          "description": "Initial log history lines (bounded to 2 MiB).",
+          "scope": "window",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "mirage.display.maxFps": {
+          "type": "number",
+          "default": 30,
+          "description": "Maximum incremental framebuffer requests per second.",
+          "scope": "window",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "mirage.display.pauseWhenHidden": {
+          "type": "boolean",
+          "default": true,
+          "description": "Release display connection while the view is hidden.",
+          "scope": "window"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "node esbuild.mjs",
+    "test": "node scripts/test.mjs",
+    "package": "npm run build && mkdir -p dist && vsce package --no-dependencies --out dist/",
+    "test:extension": "node scripts/test-extension.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.0",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^3.0.0",
+    "@vscode/test-electron": "^2.4.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

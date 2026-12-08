@@ -1,0 +1,17 @@
+.git/**
+.github/**
+.vscode/**
+src/**
+webview/**
+tests/**
+scripts/**
+node_modules/**
+.test-build/**
+.vscode-test/**
+.local/**
+dist/**
+**/*.map
+tsconfig.json
+esbuild.mjs
+package-lock.json
+AGENTS.md

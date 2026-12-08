@@ -1,0 +1,18 @@
+{
+  "command.showSimulator": "Show Simulator",
+  "command.refreshDevices": "Refresh Devices",
+  "command.selectDevice": "Select Device",
+  "command.startDevice": "Start Device",
+  "command.stopDevice": "Stop Device",
+  "command.restartDevice": "Restart Device",
+  "command.reconnectDevice": "Reconnect Device",
+  "command.captureScreenshot": "Capture Screenshot",
+  "command.showDeviceLogs": "Show Device Logs",
+  "command.openLogDirectory": "Open Log Directory",
+  "command.openSettings": "Open Settings",
+  "command.pauseLogs": "Pause / Resume Logs",
+  "command.clearLogs": "Clear Log Output",
+  "command.openLogFile": "Open Original Log File",
+  "command.layoutHelp": "Move View to Secondary Side Bar",
+  "view.simulator": "Simulator"
+}
