@@ -5,7 +5,7 @@ import {createHash,createPublicKey,verify} from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import {AstroBoxClient,AstroBoxApiError,astroBoxOrigin} from '../src/services/AstroBoxClient';
+import {AstroBoxClient,AstroBoxApiError,astroBoxOrigin,configuredAstroBoxOrigin} from '../src/services/AstroBoxClient';
 const json=(res:ServerResponse,status:number,data:unknown)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data));};
 const error=(res:ServerResponse,status:number,code:string)=>json(res,status,{error:{code,message:code}});
 async function fixture(options:{denied?:boolean;rejectUpload?:boolean;dropInstall?:boolean}={}) {
@@ -76,4 +76,10 @@ test('AstroBox surfaces denial and never retries ambiguous enqueue mutations',as
 });
 test('AstroBox cancellation before a request does not authenticate or enqueue',async()=>{
   const f=await fixture();try{const controller=new AbortController();controller.abort();await assert.rejects(()=>f.client.install('device/A','unused',controller.signal));assert.equal(f.stats().installCount,0);}finally{await f.close();}
+});
+
+test('AstroBox uses port 10721 for missing or blank configuration and preserves custom ports',()=>{
+  for(const value of [undefined,null,'','   '])assert.equal(configuredAstroBoxOrigin(value),'http://127.0.0.1:10721');
+  assert.equal(configuredAstroBoxOrigin('http://127.0.0.1:19021'),'http://127.0.0.1:19021');
+  assert.throws(()=>configuredAstroBoxOrigin('http://example.com:19021'));
 });

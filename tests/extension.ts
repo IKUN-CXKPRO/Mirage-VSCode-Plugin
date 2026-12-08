@@ -29,6 +29,9 @@ export async function run(){
   const config=vscode.workspace.getConfiguration('mirage'),previousUrl=config.inspect<string>('astrobox.apiUrl')?.globalValue;
   const currentGeneration=api.view.generation;
   try{
+    await config.update('astrobox.apiUrl','',vscode.ConfigurationTarget.Global);
+    assert.equal(api.view.astroBoxPort(),'10721','Blank configuration must show the actual default value');
+    assert.match(api.view.html(api.view.view.webview),/id="astroboxPort"[^>]*value="10721"/);
     await api.view.receive({type:'setAstroBoxPort',port:19021});
     assert.equal(new URL(vscode.workspace.getConfiguration('mirage').get<string>('astrobox.apiUrl')!).port,'19021');
     await api.view.receive({type:'setAstroBoxPort',port:0});
