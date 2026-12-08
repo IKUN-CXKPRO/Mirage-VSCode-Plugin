@@ -1,4 +1,5 @@
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {createVSIX} from '@vscode/vsce';
 await mkdir('dist',{recursive:true});
-await createVSIX({packagePath:'dist/mirage-vscode-0.1.0.vsix',dependencies:false});
+const {version}=JSON.parse(await readFile('package.json','utf8'));
+await createVSIX({packagePath:`dist/mirage-vscode-${version}.vsix`,dependencies:false,rewriteRelativeLinks:false,allowMissingRepository:true});

@@ -2,7 +2,7 @@
   "name": "mirage-vscode",
   "displayName": "Mirage for VS Code",
   "description": "Live Mirage virtual devices, touch controls and native device logs.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "ikun-cxkpro",
   "license": "Apache-2.0",
   "engines": {
@@ -223,7 +223,7 @@
     "@types/vscode": "1.95.0",
     "@types/ws": "^8.5.0",
     "@vscode/test-electron": "^2.4.0",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.25.0",
     "typescript": "^5.7.0"
   },
