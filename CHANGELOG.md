@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Install local resources through AstroBox Local API v2 from the sidebar, Command Palette or file context menu.
+- Pair an independent Ed25519 client, keep its private key in VS Code SecretStorage, and use short-lived sessions.
+- Explicitly select a connected AstroBox device, stream the file, submit its install task and show progress/native queue output.
+- Guard device identity, canceled tracking and ambiguous submission results; retain atomic VNC rendering.
+- Verify real API pairing, device/queue reads and upload cleanup; no real device installation was attempted.
+
 ## 0.1.1
 
 - Stage an entire RFB FramebufferUpdate offscreen and present once, preventing partial-rectangle tearing during network fragmentation.

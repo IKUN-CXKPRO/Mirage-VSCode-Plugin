@@ -17,3 +17,7 @@ Profile limitation: miragectl profiles is human-readable and lacks JSON/buttons/
 The bridge binds 127.0.0.1:0 with 256-bit session tokens, exact origin and path validation, one browser connection per grant, bounded queues, and only a server-owned VNC endpoint. CSP disallows inline code/CDN. localResourceRoots includes only packaged media. Paths/executables are machine-scoped settings to prevent workspace command injection. No process control shell interpolation.
 
 VS Code stable views API cannot guarantee initial secondary-sidebar placement. User moves the container via native Move View controls; layout persists in editor. extensionKind ui keeps Mirage connections local during remote editing. Browser-only editors are unsupported.
+
+## AstroBox (0.2.0)
+
+AstroBoxIntegration adds native file selection, explicit AstroBox target selection and install progress without changing the VM session layer. AstroBoxClient independently speaks Local API v2 over a configurable loopback origin. Use SecretStorage for origin-scoped Ed25519 identity; sessions are memory-only. Upload a file-backed Blob, then queue with a captured AstroBox deviceId, and observe only the returned task. AstroBox IDs are separate from Mirage UUIDs; never infer targets from display names or retarget after selection changes. API requests and credentials stay in the extension host, not the webview. Disposal aborts local requests, never cancels server tasks or VMs. See docs/ASTROBOX.md for scopes, endpoints and verified limits.
