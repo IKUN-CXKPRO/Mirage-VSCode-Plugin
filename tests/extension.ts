@@ -23,6 +23,18 @@ export async function run(){
     const id=running[n%running.length].id;api.manager.select(id);
     await waitFor(()=>api.view.displayID===id&&!!api.view.lastFrame&&api.view.bridge?.sockets.size===1);
   }
+  const html=api.view.view.webview.html;
+  assert.ok(html.includes('id="astroboxPort"'));
+  assert.ok(html.indexOf('id="astroboxPort"')<html.indexOf('<footer class="toolbar">'),'Port input belongs above the buttons');
+  const config=vscode.workspace.getConfiguration('mirage'),previousUrl=config.inspect<string>('astrobox.apiUrl')?.globalValue;
+  const currentGeneration=api.view.generation;
+  try{
+    await api.view.receive({type:'setAstroBoxPort',port:19021});
+    assert.equal(new URL(vscode.workspace.getConfiguration('mirage').get<string>('astrobox.apiUrl')!).port,'19021');
+    await api.view.receive({type:'setAstroBoxPort',port:0});
+    assert.equal(new URL(vscode.workspace.getConfiguration('mirage').get<string>('astrobox.apiUrl')!).port,'19021');
+    assert.equal(api.view.generation,currentGeneration,'Changing AstroBox port must preserve the VNC connection');
+  }finally{await config.update('astrobox.apiUrl',previousUrl,vscode.ConfigurationTarget.Global);}
   const before=api.manager.devices.filter((d:any)=>d.runtime).map((d:any)=>d.runtime.pid);
   await vscode.commands.executeCommand('workbench.action.closeSidebar');await waitFor(()=>!api.view.bridge);
   await api.manager.refresh();assert.deepEqual(api.manager.devices.filter((d:any)=>d.runtime).map((d:any)=>d.runtime.pid),before);
