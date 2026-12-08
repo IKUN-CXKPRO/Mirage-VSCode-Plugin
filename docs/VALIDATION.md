@@ -47,3 +47,7 @@ Use README development commands. Real protocol test sends input to existing VMs.
 ## 0.2.1 port field
 
 17 tests and the real Mirage Extension Host regression passed. The port input is registered above the footer buttons. Integration verification saved port 19021 to the isolated editor user configuration, rejected port 0, restored the previous value, and verified that the VNC generation remained unchanged. API pairing/installation was not rerun for this UI/configuration change.
+
+## 0.2.2 visible default port
+
+18 tests passed. Real Extension Host regression explicitly set an empty AstroBox URL configuration and verified the generated input has `value="10721"`, then saved a custom port and verified it remained effective. VNC generation stayed unchanged and real framebuffer/switch/hide checks passed. The API client uses the same default for missing/blank configuration; the UI value is not only placeholder text.

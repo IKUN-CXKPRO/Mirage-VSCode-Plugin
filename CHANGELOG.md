@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Populate the AstroBox port input with the actual value 10721 when configuration is unset or blank, including before webview initialization.
+- Use the same default for API connections and preserve saved custom ports.
+
 ## 0.2.1
 
 - Add an editable AstroBox API port field above the sidebar action buttons.

@@ -5,7 +5,7 @@
 ## 安装与使用
 
 1. 安装并配置 Mirage，至少创建一台设备。启动设备也可在插件内完成，但需要 Mirage 的 `miragectl`。
-2. 在 VS Code 中运行 **Extensions: Install from VSIX…**，选择 `dist/mirage-vscode-0.2.1.vsix`。
+2. 在 VS Code 中运行 **Extensions: Install from VSIX…**，选择 `dist/mirage-vscode-0.2.2.vsix`。
 3. 运行 **Mirage: Show Simulator / 显示模拟器**，选择设备。运行中的设备会自动连接。
 4. 右键 Mirage 视图标题，选择 **Move View → Secondary Side Bar / 移动视图 → 辅助侧边栏**，或拖动视图容器至右侧。编辑器会记住布局；插件不调用内部布局 API。
 5. 点击、拖动、按住触屏或使用滚轮滑动；Profile 有硬件按键时，底部显示对应按钮，支持按住。
