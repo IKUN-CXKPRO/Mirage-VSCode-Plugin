@@ -24,5 +24,9 @@
   "config.mirage.showDeviceFrame": "显示简洁的设备外框。",
   "config.mirage.log.historyLines": "初始日志历史行数，上限为 2 MiB。",
   "config.mirage.display.maxFps": "每秒请求增量画面的次数上限。",
-  "config.mirage.display.pauseWhenHidden": "视图隐藏时释放画面连接。"
+  "config.mirage.display.pauseWhenHidden": "视图隐藏时释放画面连接。",
+  "command.connectAstroBox": "连接 AstroBox",
+  "command.installViaAstroBox": "通过 AstroBox 安装文件",
+  "command.showAstroBoxQueue": "显示 AstroBox 安装队列",
+  "config.mirage.astrobox.apiUrl": "AstroBox Local API v2 的本机回环地址。请启动 AstroBox 并允许本地 API 控制，无需开启局域网访问。"
 }

@@ -97,6 +97,24 @@
         "command": "mirage.layoutHelp",
         "title": "%command.layoutHelp%",
         "category": "Mirage"
+      },
+      {
+        "command": "mirage.connectAstroBox",
+        "title": "%command.connectAstroBox%",
+        "category": "Mirage",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "mirage.installViaAstroBox",
+        "title": "%command.installViaAstroBox%",
+        "category": "Mirage",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "mirage.showAstroBoxQueue",
+        "title": "%command.showAstroBoxQueue%",
+        "category": "Mirage",
+        "icon": "$(list-unordered)"
       }
     ],
     "viewsContainers": {
@@ -183,6 +201,12 @@
           "default": true,
           "description": "%config.mirage.display.pauseWhenHidden%",
           "scope": "window"
+        },
+        "mirage.astrobox.apiUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:10721",
+          "description": "%config.mirage.astrobox.apiUrl%",
+          "scope": "machine"
         }
       }
     },
@@ -202,6 +226,18 @@
           "command": "mirage.openSettings",
           "when": "view == mirage.simulator",
           "group": "navigation@3"
+        },
+        {
+          "command": "mirage.installViaAstroBox",
+          "when": "view == mirage.simulator",
+          "group": "navigation@4"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mirage.installViaAstroBox",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "mirage@1"
         }
       ]
     }
@@ -213,7 +249,8 @@
     "package": "npm run build && node scripts/package.mjs",
     "test:extension": "node scripts/test-extension.mjs",
     "test:real": "node scripts/verify.mjs real",
-    "test:lifecycle": "node scripts/verify.mjs lifecycle"
+    "test:lifecycle": "node scripts/verify.mjs lifecycle",
+    "test:astrobox": "npm run build && node scripts/test-astrobox.mjs"
   },
   "dependencies": {
     "ws": "^8.18.0"

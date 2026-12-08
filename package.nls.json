@@ -24,5 +24,9 @@
   "config.mirage.showDeviceFrame": "Show a minimal device frame.",
   "config.mirage.log.historyLines": "Initial log history lines (bounded to 2 MiB).",
   "config.mirage.display.maxFps": "Maximum incremental framebuffer requests per second.",
-  "config.mirage.display.pauseWhenHidden": "Release display connection while the view is hidden."
+  "config.mirage.display.pauseWhenHidden": "Release display connection while the view is hidden.",
+  "command.connectAstroBox": "Connect to AstroBox",
+  "command.installViaAstroBox": "Install File via AstroBox",
+  "command.showAstroBoxQueue": "Show AstroBox Install Queue",
+  "config.mirage.astrobox.apiUrl": "AstroBox Local API v2 loopback URL. Open AstroBox and enable local API control; LAN access is not required."
 }
