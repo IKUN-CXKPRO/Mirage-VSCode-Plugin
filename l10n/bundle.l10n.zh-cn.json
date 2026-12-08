@@ -1,0 +1,14 @@
+{
+  "No log files for this device.": "此设备没有日志文件。",
+  "Select log source": "选择日志来源",
+  "Log output paused.": "日志输出已暂停。",
+  "Log output resumed.": "日志输出已恢复。",
+  "Select Reconnect to connect.": "选择“重连”以连接设备。",
+  "Process identity could not be verified.": "无法确认虚拟机进程身份。",
+  "Device stopped": "设备已停止",
+  "Open and connect the simulator before capturing a screenshot.": "请先打开模拟器视图并连接设备，再进行截图。",
+  "Screenshot saved: {0}": "截图已保存：{0}",
+  "Right-click the Mirage view title and choose Move View → Secondary Side Bar, or drag the Mirage icon into the right sidebar. The editor remembers your layout.": "右键点击 Mirage 视图标题，选择“移动视图 → 辅助侧边栏”，或将 Mirage 图标拖到右侧。编辑器会记住此布局。",
+  "Select Mirage device": "选择 Mirage 设备",
+  "Show Mirage simulator": "显示 Mirage 模拟器"
+}

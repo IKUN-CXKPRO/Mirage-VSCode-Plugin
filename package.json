@@ -28,7 +28,8 @@
       {
         "command": "mirage.refreshDevices",
         "title": "%command.refreshDevices%",
-        "category": "Mirage"
+        "category": "Mirage",
+        "icon": "$(refresh)"
       },
       {
         "command": "mirage.selectDevice",
@@ -63,7 +64,8 @@
       {
         "command": "mirage.showDeviceLogs",
         "title": "%command.showDeviceLogs%",
-        "category": "Mirage"
+        "category": "Mirage",
+        "icon": "$(output)"
       },
       {
         "command": "mirage.openLogDirectory",
@@ -73,7 +75,8 @@
       {
         "command": "mirage.openSettings",
         "title": "%command.openSettings%",
-        "category": "Mirage"
+        "category": "Mirage",
+        "icon": "$(settings-gear)"
       },
       {
         "command": "mirage.pauseLogs",
@@ -120,49 +123,49 @@
         "mirage.libraryPath": {
           "type": "string",
           "default": "",
-          "description": "Mirage Library override; empty uses Mirage configuration.",
+          "description": "%config.mirage.libraryPath%",
           "scope": "machine"
         },
         "mirage.cliPath": {
           "type": "string",
           "default": "",
-          "description": "Path to miragectl; empty searches PATH and the Mirage source build.",
+          "description": "%config.mirage.cliPath%",
           "scope": "machine"
         },
         "mirage.executablePath": {
           "type": "string",
           "default": "",
-          "description": "Optional QEMU binary used by miragectl boot.",
+          "description": "%config.mirage.executablePath%",
           "scope": "machine"
         },
         "mirage.sourcePath": {
           "type": "string",
           "default": "",
-          "description": "Optional Mirage source checkout for built-in profile metadata and CLI discovery.",
+          "description": "%config.mirage.sourcePath%",
           "scope": "machine"
         },
         "mirage.autoConnect": {
           "type": "boolean",
           "default": true,
-          "description": "Connect selected running device automatically.",
+          "description": "%config.mirage.autoConnect%",
           "scope": "window"
         },
         "mirage.autoReconnect": {
           "type": "boolean",
           "default": true,
-          "description": "Reconnect after transport failure or VM reboot.",
+          "description": "%config.mirage.autoReconnect%",
           "scope": "window"
         },
         "mirage.showDeviceFrame": {
           "type": "boolean",
           "default": true,
-          "description": "Show a minimal device frame.",
+          "description": "%config.mirage.showDeviceFrame%",
           "scope": "window"
         },
         "mirage.log.historyLines": {
           "type": "number",
           "default": 1000,
-          "description": "Initial log history lines (bounded to 2 MiB).",
+          "description": "%config.mirage.log.historyLines%",
           "scope": "window",
           "minimum": 0,
           "maximum": 100000
@@ -170,7 +173,7 @@
         "mirage.display.maxFps": {
           "type": "number",
           "default": 30,
-          "description": "Maximum incremental framebuffer requests per second.",
+          "description": "%config.mirage.display.maxFps%",
           "scope": "window",
           "minimum": 1,
           "maximum": 120
@@ -178,29 +181,51 @@
         "mirage.display.pauseWhenHidden": {
           "type": "boolean",
           "default": true,
-          "description": "Release display connection while the view is hidden.",
+          "description": "%config.mirage.display.pauseWhenHidden%",
           "scope": "window"
         }
       }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "mirage.refreshDevices",
+          "when": "view == mirage.simulator",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mirage.showDeviceLogs",
+          "when": "view == mirage.simulator",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mirage.openSettings",
+          "when": "view == mirage.simulator",
+          "group": "navigation@3"
+        }
+      ]
     }
   },
   "scripts": {
     "check": "tsc --noEmit",
     "build": "node esbuild.mjs",
     "test": "node scripts/test.mjs",
-    "package": "npm run build && mkdir -p dist && vsce package --no-dependencies --out dist/",
-    "test:extension": "node scripts/test-extension.mjs"
+    "package": "npm run build && node scripts/package.mjs",
+    "test:extension": "node scripts/test-extension.mjs",
+    "test:real": "node scripts/verify.mjs real",
+    "test:lifecycle": "node scripts/verify.mjs lifecycle"
   },
   "dependencies": {
     "ws": "^8.18.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/vscode": "1.95.0",
     "@types/ws": "^8.5.0",
-    "@types/vscode": "^1.95.0",
-    "@vscode/vsce": "^3.0.0",
     "@vscode/test-electron": "^2.4.0",
+    "@vscode/vsce": "^3.0.0",
     "esbuild": "^0.25.0",
     "typescript": "^5.7.0"
-  }
+  },
+  "l10n": "./l10n"
 }

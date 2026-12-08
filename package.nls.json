@@ -14,5 +14,15 @@
   "command.clearLogs": "Clear Log Output",
   "command.openLogFile": "Open Original Log File",
   "command.layoutHelp": "Move View to Secondary Side Bar",
-  "view.simulator": "Simulator"
+  "view.simulator": "Simulator",
+  "config.mirage.libraryPath": "Mirage Library override; empty uses Mirage configuration.",
+  "config.mirage.cliPath": "Path to miragectl; empty searches PATH and the Mirage source build.",
+  "config.mirage.executablePath": "Optional QEMU binary used by miragectl boot.",
+  "config.mirage.sourcePath": "Optional Mirage source checkout for built-in profile metadata and CLI discovery.",
+  "config.mirage.autoConnect": "Connect selected running device automatically.",
+  "config.mirage.autoReconnect": "Reconnect after transport failure or VM reboot.",
+  "config.mirage.showDeviceFrame": "Show a minimal device frame.",
+  "config.mirage.log.historyLines": "Initial log history lines (bounded to 2 MiB).",
+  "config.mirage.display.maxFps": "Maximum incremental framebuffer requests per second.",
+  "config.mirage.display.pauseWhenHidden": "Release display connection while the view is hidden."
 }

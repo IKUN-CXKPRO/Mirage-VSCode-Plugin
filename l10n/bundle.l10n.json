@@ -1,0 +1,14 @@
+{
+  "No log files for this device.": "No log files for this device.",
+  "Select log source": "Select log source",
+  "Log output paused.": "Log output paused.",
+  "Log output resumed.": "Log output resumed.",
+  "Select Reconnect to connect.": "Select Reconnect to connect.",
+  "Process identity could not be verified.": "Process identity could not be verified.",
+  "Device stopped": "Device stopped",
+  "Open and connect the simulator before capturing a screenshot.": "Open and connect the simulator before capturing a screenshot.",
+  "Screenshot saved: {0}": "Screenshot saved: {0}",
+  "Right-click the Mirage view title and choose Move View → Secondary Side Bar, or drag the Mirage icon into the right sidebar. The editor remembers your layout.": "Right-click the Mirage view title and choose Move View → Secondary Side Bar, or drag the Mirage icon into the right sidebar. The editor remembers your layout.",
+  "Select Mirage device": "Select Mirage device",
+  "Show Mirage simulator": "Show Mirage simulator"
+}

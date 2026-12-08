@@ -14,5 +14,15 @@
   "command.clearLogs": "清空日志输出",
   "command.openLogFile": "打开原始日志",
   "command.layoutHelp": "移动到辅助侧边栏",
-  "view.simulator": "模拟器"
+  "view.simulator": "模拟器",
+  "config.mirage.libraryPath": "Mirage Library 路径；留空时使用 Mirage 的配置。",
+  "config.mirage.cliPath": "miragectl 可执行文件路径；留空时搜索 PATH 与 Mirage 源码构建目录。",
+  "config.mirage.executablePath": "可选：供 miragectl 启动时使用的 QEMU 路径。",
+  "config.mirage.sourcePath": "可选：Mirage 源码目录，用于读取内置 Profile 元数据和查找 CLI。",
+  "config.mirage.autoConnect": "自动连接当前选中的运行中设备。",
+  "config.mirage.autoReconnect": "连接中断或虚拟机重启后自动重连。",
+  "config.mirage.showDeviceFrame": "显示简洁的设备外框。",
+  "config.mirage.log.historyLines": "初始日志历史行数，上限为 2 MiB。",
+  "config.mirage.display.maxFps": "每秒请求增量画面的次数上限。",
+  "config.mirage.display.pauseWhenHidden": "视图隐藏时释放画面连接。"
 }
