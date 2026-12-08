@@ -31,12 +31,13 @@ export class AstroBoxIntegration implements vscode.Disposable {
   }
   async install(uri?:vscode.Uri) {
     if(this.installing)throw new Error(vscode.l10n.t('An AstroBox install is already being tracked.'));
-    let file=uri;
+    this.installing=true;
+    try{
+    let file=uri&&typeof uri.scheme==='string'&&typeof uri.fsPath==='string'?uri:undefined;
     if(!file){const files=await vscode.window.showOpenDialog({canSelectMany:false,canSelectFolders:false,openLabel:vscode.l10n.t('Install via AstroBox'),filters:{'AstroBox resources':['rpk','face','bin','zip','abp','crpack','mwz'],'All files':['*']}});file=files?.[0];}
     if(!file)return;
     if(file.scheme!=='file')throw new Error(vscode.l10n.t('AstroBox installation requires a local file. Download remote files to this computer first.'));
-    this.installing=true;
-    try{await this.progress(vscode.l10n.t('AstroBox: {0}',basename(file.fsPath)),async(client,signal,progress)=>{
+    await this.progress(vscode.l10n.t('AstroBox: {0}',basename(file.fsPath)),async(client,signal,progress)=>{
       const devices=(await client.devices(signal)).filter(d=>d.connectionState==='connected');
       if(!devices.length)throw new Error(vscode.l10n.t('Connect the target device in AstroBox first.'));
       const cancellation=new vscode.CancellationTokenSource();const cancel=()=>cancellation.cancel();signal.addEventListener('abort',cancel,{once:true});
@@ -85,7 +86,7 @@ export class AstroBoxIntegration implements vscode.Disposable {
       this.output.appendLine(vscode.l10n.t('AstroBox install queue'));
       for(const device of queue.devices??[]) {
         this.output.appendLine(`${device.deviceId}: ${this.taskStatus(device.status)}`);
-        for(const task of device.items??[])this.output.appendLine(`  ${task.taskId}: ${task.status} · ${task.progressDesc??''}`);
+        for(const task of device.items??[])this.output.appendLine(`  ${task.taskId}: ${this.taskStatus(task.status)} · ${task.progressDesc??''}`);
       }
       this.output.show(true);
     });
