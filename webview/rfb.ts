@@ -2,10 +2,12 @@
 // Only one update request is outstanding. Parsing consumes arbitrary WS chunk boundaries.
 export class Rfb {
   private socket:WebSocket;
+  private framebuffer:HTMLCanvasElement;
   private chunks:Uint8Array[]=[]; private offset=0; private available=0;
   private wake?:()=>void; private closed=false; private timer?:ReturnType<typeof setTimeout>;
   width=0; height=0;
   constructor(url:string,private canvas:HTMLCanvasElement,private fps:number,private onState:(s:string)=>void,private onResize:()=>void,private onFrame?:()=>void) {
+    this.framebuffer=canvas.ownerDocument.createElement('canvas');
     this.socket=new WebSocket(url);this.socket.binaryType='arraybuffer';
     this.socket.onmessage=e=>{
       this.chunks.push(new Uint8Array(e.data));this.available+=e.data.byteLength;
@@ -30,7 +32,7 @@ export class Rfb {
   private send(bytes:number[]|Uint8Array) {if(!this.closed&&this.socket.readyState===WebSocket.OPEN) this.socket.send(new Uint8Array(bytes));}
   private resize(w:number,h:number) {
     if(w<1||h<1||w*h>4*1024*1024) throw new Error('Invalid framebuffer dimensions');
-    this.width=this.canvas.width=w;this.height=this.canvas.height=h;this.onResize();
+    this.width=this.framebuffer.width=w;this.height=this.framebuffer.height=h;
   }
   private request(full=false) {this.send([3,full?0:1,0,0,0,0,this.width>>8,this.width&255,this.height>>8,this.height&255]);}
   private async run() {
@@ -57,16 +59,23 @@ export class Rfb {
           const x=r.getUint16(0),y=r.getUint16(2),w=r.getUint16(4),h=r.getUint16(6),encoding=r.getInt32(8);
           if(encoding===-223) {this.resize(w,h);resized=true;continue;}
           if(x+w>this.width||y+h>this.height) throw new Error('Rectangle outside framebuffer');
-          const ctx=this.canvas.getContext('2d')!;
+          const ctx=this.framebuffer.getContext('2d')!;
           if(encoding===0) {
             const pixels=await this.read(w*h*4);for(let a=3;a<pixels.length;a+=4) pixels[a]=255;
             if(w&&h) ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),w,h),x,y);
           } else if(encoding===1) {
             const source=new DataView((await this.read(4)).buffer),sx=source.getUint16(0),sy=source.getUint16(2);
             if(sx+w>this.width||sy+h>this.height) throw new Error('Invalid CopyRect');
-            ctx.drawImage(this.canvas,sx,sy,w,h,x,y,w,h);
+            ctx.drawImage(this.framebuffer,sx,sy,w,h,x,y,w,h);
           } else throw new Error('Unsupported RFB encoding '+encoding);
         }
+        // A FramebufferUpdate is a transaction: network reads may yield between
+        // rectangles, so only the offscreen surface can receive partial data.
+        // Copy the completed framebuffer with one visible drawing operation.
+        const sizeChanged=this.canvas.width!==this.width||this.canvas.height!==this.height;
+        if(sizeChanged){this.canvas.width=this.width;this.canvas.height=this.height;}
+        this.canvas.getContext('2d')!.drawImage(this.framebuffer,0,0);
+        if(sizeChanged)this.onResize();
         this.onFrame?.();
         // Delay new requests rather than dropping incremental rectangles.
         await new Promise<void>(resolve=>{this.timer=setTimeout(resolve,1000/this.fps);});
