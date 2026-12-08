@@ -14,7 +14,8 @@ export class VncBridge {
     const wss=this.wss=new WebSocketServer({noServer:true,maxPayload:65536,perMessageDeflate:false});
     server.on('upgrade',(req,socket,head)=>{
       const supplied=req.url?.slice(1)??'';
-      const ok=supplied.length===this.token.length&&timingSafeEqual(Buffer.from(supplied),Buffer.from(this.token));
+      const suppliedBytes=Buffer.from(supplied),expected=Buffer.from(this.token);
+      const ok=suppliedBytes.length===expected.length&&timingSafeEqual(suppliedBytes,expected);
       if(!ok||req.headers.origin!==this.origin||this.browser||this.disposed) {socket.destroy();return;}
       wss.handleUpgrade(req,socket,head,ws=>{this.browser=ws;void this.attach(ws);});
     });

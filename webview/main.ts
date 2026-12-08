@@ -46,6 +46,7 @@ for(const button of document.querySelectorAll<HTMLButtonElement>('[data-action]'
 };
 window.onmessage=e=>{
   const m=e.data;
+  if(m.type==='release') {release();return;}
   if(m.type==='devices') {
     select.replaceChildren(...m.devices.map((d:any)=>{const option=document.createElement('option');option.value=d.id;option.textContent=`${d.name} · ${d.state==='running'?t('Running','运行中'):d.state==='unknown'?t('Unknown','未知'):t('Stopped','已停止')}`;return option;}));
     select.value=m.selected??'';device=m.devices.find((d:any)=>d.id===m.selected);
@@ -72,7 +73,7 @@ window.onmessage=e=>{
         if(activeGeneration!==generation) return;
         $('connection').textContent=state==='connected'?t('Connected','已连接'):state==='disconnected'?t('Disconnected','已断开'):state;
         if(state==='disconnected') post('disconnected');
-      },fit);
+      },fit,()=>{if(activeGeneration===generation)post('frame',{width:canvas.width,height:canvas.height});});
     }
     fit();
   }

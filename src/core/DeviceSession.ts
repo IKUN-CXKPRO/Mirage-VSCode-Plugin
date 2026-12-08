@@ -16,6 +16,7 @@ export class DeviceSession {
     return this.qmp??=await QmpClient.open(endpoint);
   }
   execute<T>(action:(q:QmpClient)=>Promise<T>):Promise<T> {
+    if(this.closed)return Promise.reject(new Error('Device session closed'));
     if(this.queued>=64)return Promise.reject(new Error('Device input queue is full'));
     this.queued++;
     const operation=this.queue.catch(()=>{}).then(async()=>{
@@ -57,5 +58,5 @@ export class DeviceSession {
       } catch {} finally {this.keys.clear();this.finger=false;q.dispose();this.qmp=undefined;}
     }
   }
-  async dispose() {clearTimeout(this.idle);await this.releaseInputs();clearTimeout(this.idle);this.closed=true;}
+  async dispose() {this.closed=true;clearTimeout(this.idle);await this.releaseInputs();clearTimeout(this.idle);}
 }

@@ -5,7 +5,7 @@ export class Rfb {
   private chunks:Uint8Array[]=[]; private offset=0; private available=0;
   private wake?:()=>void; private closed=false; private timer?:ReturnType<typeof setTimeout>;
   width=0; height=0;
-  constructor(url:string,private canvas:HTMLCanvasElement,private fps:number,private onState:(s:string)=>void,private onResize:()=>void) {
+  constructor(url:string,private canvas:HTMLCanvasElement,private fps:number,private onState:(s:string)=>void,private onResize:()=>void,private onFrame?:()=>void) {
     this.socket=new WebSocket(url);this.socket.binaryType='arraybuffer';
     this.socket.onmessage=e=>{
       this.chunks.push(new Uint8Array(e.data));this.available+=e.data.byteLength;
@@ -67,6 +67,7 @@ export class Rfb {
             ctx.drawImage(this.canvas,sx,sy,w,h,x,y,w,h);
           } else throw new Error('Unsupported RFB encoding '+encoding);
         }
+        this.onFrame?.();
         // Delay new requests rather than dropping incremental rectangles.
         await new Promise<void>(resolve=>{this.timer=setTimeout(resolve,1000/this.fps);});
         if(!this.closed) this.request(resized);

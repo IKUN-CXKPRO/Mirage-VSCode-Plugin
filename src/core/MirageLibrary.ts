@@ -35,13 +35,15 @@ export async function processState(r:Runtime):Promise<'running'|'stopped'|'unkno
   if(!Number.isInteger(r.pid)||r.pid<1||typeof r.qemu!=='string') return 'stopped';
   try {process.kill(r.pid,0);} catch(e:any) {return e.code==='ESRCH'?'stopped':'unknown';}
   try {
-    let executable:string;
-    if(process.platform==='linux') executable=await fs.readlink(`/proc/${r.pid}/exe`);
+    let executable:string;let commandLine='';
+    if(process.platform==='linux') {executable=await fs.readlink(`/proc/${r.pid}/exe`);commandLine=(await fs.readFile(`/proc/${r.pid}/cmdline`,'utf8')).replace(/\0/g,' ');}
     else if(process.platform==='win32') {
       const result=await exec('powershell.exe',['-NoProfile','-NonInteractive','-Command',`(Get-Process -Id ${r.pid} -ErrorAction Stop).Path`],{timeout:3000}); executable=result.stdout.trim();
     } else {
       const result=await exec('/bin/ps',['-p',String(r.pid),'-o','comm='],{timeout:3000}); executable=result.stdout.trim();
+      commandLine=(await exec('/bin/ps',['-p',String(r.pid),'-o','args='],{timeout:3000})).stdout;
     }
+    if(commandLine&&r.endpoints?.vnc&&!commandLine.includes(r.endpoints.vnc))return 'stopped';
     const norm=(p:string)=>process.platform==='win32'?p.toLowerCase():p;
     return /qemu/i.test(path.basename(executable)) && norm(executable)===norm(r.qemu) ? 'running':'stopped';
   } catch {return 'unknown';}

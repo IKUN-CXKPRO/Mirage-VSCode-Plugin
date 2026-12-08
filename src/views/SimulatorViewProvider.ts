@@ -9,8 +9,9 @@ const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export class SimulatorViewProvider implements vscode.WebviewViewProvider,vscode.Disposable {
   private view?:vscode.WebviewView;private bridge?:VncBridge;private generation='';private signature='';
   private origin='';private ready=false;private displayID?:string;private reconnectAt=0;private failures=0;private disposed=false;
-  private manualConnect=false;private screenshot?:{request:string;uri:vscode.Uri;generation:string};
-  private listener=()=>void this.update();
+  lastFrame?:{width:number;height:number};private manualConnect=false;private screenshot?:{request:string;uri:vscode.Uri;generation:string};
+  private updates:Promise<void>=Promise.resolve();
+  private listener=()=>void this.update().catch(this.report);
   constructor(private context:vscode.ExtensionContext,private manager:DeviceManager,private settings:()=>Settings,private action:(name:string,id?:string)=>Promise<void>,private report:(e:unknown)=>void) {manager.on('change',this.listener);}
   resolveWebviewView(view:vscode.WebviewView) {
     this.view=view;this.ready=false;this.signature='';
@@ -23,11 +24,14 @@ export class SimulatorViewProvider implements vscode.WebviewViewProvider,vscode.
   private publicDevice(d:Device) {return {id:d.id,name:d.name,profileID:d.profileID,profile:d.profile,firmwareVersion:d.firmwareVersion,state:d.state};}
   private async detach() {
     const old=this.displayID;
+    if(this.bridge&&this.view) {void this.view.webview.postMessage({type:'release'});await new Promise(r=>setTimeout(r,30));}
+    this.lastFrame=undefined;
     this.generation=randomBytes(16).toString('hex');this.bridge?.dispose();this.bridge=undefined;this.signature='';this.displayID=undefined;this.screenshot=undefined;
     if(old)await this.manager.sessions.get(old)?.releaseInputs();
   }
-  async reconnect() {this.manualConnect=true;this.reconnectAt=0;this.failures=0;await this.detach();await this.update();}
-  async update() {
+  async reconnect() {this.manualConnect=true;this.reconnectAt=0;this.failures=0;this.signature='';await this.update();}
+  update():Promise<void> {const operation=this.updates.catch(()=>{}).then(()=>this.doUpdate());this.updates=operation;return operation;}
+  private async doUpdate() {
     if(!this.ready||!this.view||this.disposed)return;
     const view=this.view,d=this.manager.current,s=this.settings();
     void view.webview.postMessage({type:'devices',devices:this.manager.devices.map(d=>this.publicDevice(d)),selected:this.manager.selected});
@@ -62,10 +66,11 @@ export class SimulatorViewProvider implements vscode.WebviewViewProvider,vscode.
   private async receive(m:any) {
     if(!m||typeof m.type!=='string')return;
     if(m.type==='ready'){if(typeof m.origin!=='string'||m.origin.length>512)return;this.origin=m.origin;this.ready=true;await this.update();return;}
-    if(m.type==='select'){if(typeof m.id==='string'){this.manualConnect=false;await this.detach();this.manager.select(m.id);}return;}
+    if(m.type==='select'){if(typeof m.id==='string'){this.manualConnect=false;this.manager.select(m.id);}return;}
     if(m.type==='action'&&['refresh','settings','help'].includes(m.action)){await this.action(m.action);return;}
     if(m.generation!==this.generation||m.id!==this.displayID||m.id!==this.manager.selected)return;
     const session=this.manager.sessions.get(m.id);if(!session)return;
+    if(m.type==='frame'&&Number.isInteger(m.width)&&Number.isInteger(m.height)){this.lastFrame={width:m.width,height:m.height};this.failures=0;}
     if(m.type==='disconnected') {
       this.failures++;this.bridge?.dispose();this.bridge=undefined;
       await session.releaseInputs();
