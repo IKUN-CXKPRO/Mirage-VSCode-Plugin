@@ -43,3 +43,7 @@ Use README development commands. Real protocol test sends input to existing VMs.
 ## 0.2.0 AstroBox addition (2026-12-08)
 
 17 automated tests pass, including six AstroBox protocol cases. Real Local API v2 pairing (human-approved), signed session, native SecretStorage, 15 saved-device records, queue status and file upload/delete passed in the actual Extension Host. No devices were connected, so no real installation was enqueued; the implementation refuses when there is no connected target. Actual target-device installation and platform variants remain unverified. The regular real Mirage Extension Host regression still passes (11 devices, 2 running, 55 native log channels, 6 switch cycles, hide/reopen and completed framebuffer PNG capture). See docs/ASTROBOX.md for reproduction and operational details.
+
+## 0.2.1 port field
+
+17 tests and the real Mirage Extension Host regression passed. The port input is registered above the footer buttons. Integration verification saved port 19021 to the isolated editor user configuration, rejected port 0, restored the previous value, and verified that the VNC generation remained unchanged. API pairing/installation was not rerun for this UI/configuration change.

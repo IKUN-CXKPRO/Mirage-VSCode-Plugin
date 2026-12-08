@@ -5,7 +5,7 @@
 ## 安装与使用
 
 1. 安装并配置 Mirage，至少创建一台设备。启动设备也可在插件内完成，但需要 Mirage 的 `miragectl`。
-2. 在 VS Code 中运行 **Extensions: Install from VSIX…**，选择 `dist/mirage-vscode-0.2.0.vsix`。
+2. 在 VS Code 中运行 **Extensions: Install from VSIX…**，选择 `dist/mirage-vscode-0.2.1.vsix`。
 3. 运行 **Mirage: Show Simulator / 显示模拟器**，选择设备。运行中的设备会自动连接。
 4. 右键 Mirage 视图标题，选择 **Move View → Secondary Side Bar / 移动视图 → 辅助侧边栏**，或拖动视图容器至右侧。编辑器会记住布局；插件不调用内部布局 API。
 5. 点击、拖动、按住触屏或使用滚轮滑动；Profile 有硬件按键时，底部显示对应按钮，支持按住。
@@ -17,7 +17,7 @@
 
 启动 AstroBox，开启“允许本地 API 控制”，并在 AstroBox 中连接目标设备。点击 Mirage 视图的“安装”，或右键本地资源文件选择 **Mirage: 通过 AstroBox 安装文件**；首次在 AstroBox 批准配对后，选择已连接的 AstroBox 目标设备即可上传、入队并查看进度。
 
-安装目标由 AstroBox 设备选择器明确指定，与 Mirage 视图当前设备相互独立。**Mirage: 显示 AstroBox 安装队列** 在原生 **Mirage: AstroBox** 输出通道展示队列。取消跟踪或关闭编辑器不会取消已经提交的安装。需要 Local API v2；无需开启局域网访问。默认地址 `http://127.0.0.1:10721`，可用 `mirage.astrobox.apiUrl` 设置其他本机端口。
+安装目标由 AstroBox 设备选择器明确指定，与 Mirage 视图当前设备相互独立。**Mirage: 显示 AstroBox 安装队列** 在原生 **Mirage: AstroBox** 输出通道展示队列。取消跟踪或关闭编辑器不会取消已经提交的安装。需要 Local API v2；无需开启局域网访问。底部操作按钮上方提供“AstroBox API端口”输入框，按回车或移开焦点自动保存。默认地址 `http://127.0.0.1:10721`，也可用 `mirage.astrobox.apiUrl` 设置其他本机端口。
 
 真实配对、设备/队列查询和上传清理已通过；验证时无在线 AstroBox 设备，未测试真实设备安装。完整说明见 [AstroBox 接入文档](docs/ASTROBOX.md)。
 

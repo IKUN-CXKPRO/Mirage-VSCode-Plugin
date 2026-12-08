@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Add an editable AstroBox API port field above the sidebar action buttons.
+- Save on Enter/blur, validate 1–65535, preserve the configured loopback host/protocol, and retain the setting across reloads.
+- Wait for port saves before starting installation and keep VNC connected during AstroBox configuration changes.
+
 ## 0.2.0
 
 - Install local resources through AstroBox Local API v2 from the sidebar, Command Palette or file context menu.
