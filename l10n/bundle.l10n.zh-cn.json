@@ -36,5 +36,6 @@
   "Failed": "失败",
   "Canceled": "已取消",
   "Paused": "已暂停",
-  "Idle": "空闲"
+  "Idle": "空闲",
+  "Enter a port between 1 and 65535.": "请输入 1 到 65535 之间的端口。"
 }

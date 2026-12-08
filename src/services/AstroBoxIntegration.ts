@@ -8,7 +8,7 @@ export class AstroBoxIntegration implements vscode.Disposable {
   private output=vscode.window.createOutputChannel('Mirage: AstroBox');
   constructor(private context:vscode.ExtensionContext){}
   private api():AstroBoxClient {
-    const origin=vscode.workspace.getConfiguration('mirage').get<string>('astrobox.apiUrl','http://127.0.0.1:10721');
+    const origin=vscode.workspace.getConfiguration('mirage').get<string>('astrobox.apiUrl','');
     if(this.client?.origin!==astroBoxOrigin(origin))this.client=undefined;
     return this.client??=new AstroBoxClient(origin,this.context.secrets,()=>{
       void vscode.window.showInformationMessage(vscode.l10n.t('Approve the “Mirage for VS Code” pairing request in AstroBox to continue.'));

@@ -6,9 +6,24 @@ const canvas=$<HTMLCanvasElement>('screen'), select=$<HTMLSelectElement>('device
 let rfb:Rfb|undefined, device:any, generation='',win=false,zoom=1,profile:any;
 let down=false,last={x:0,y:0},lastMove=0,wheelTimer:ReturnType<typeof setTimeout>|undefined;
 let pressedKeys=new Set<string>();
+const portInput=$<HTMLInputElement>('astroboxPort'),portError=$('astroboxPortError');
+let savedPort=portInput.value,portSaving=false,pendingInstall=false;
 const zh=document.documentElement.lang.startsWith('zh');
 const t=(en:string,cn:string)=>zh?cn:en;
 const post=(type:string,extra:Record<string,unknown>={})=>vscode.postMessage({type,generation,id:device?.id,...extra});
+function savePort(){
+  if(portSaving)return;
+  const value=portInput.value,port=Number(value);
+  const valid=/^\d+$/.test(value)&&Number.isInteger(port)&&port>=1&&port<=65535;
+  const message=valid?'':t('Enter a port between 1 and 65535.','请输入 1 到 65535 之间的端口。');
+  portInput.setCustomValidity(message);portError.textContent=message;portError.hidden=!message;
+  if(!valid){portInput.reportValidity();return;}
+  if(value===savedPort)return;
+  portSaving=true;portInput.disabled=true;vscode.postMessage({type:'setAstroBoxPort',port});
+}
+portInput.onchange=savePort;
+portInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();savePort();}};
+portInput.oninput=()=>{portInput.setCustomValidity('');portError.hidden=true;};
 function point(e:PointerEvent|WheelEvent) {const r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(canvas.width-1,(e.clientX-r.left)/r.width*canvas.width)),y:Math.max(0,Math.min(canvas.height-1,(e.clientY-r.top)/r.height*canvas.height))};}
 function touch(p:{x:number;y:number},pressed:boolean) {
   last=p;down=pressed;if(!rfb) return;
@@ -42,10 +57,19 @@ select.onchange=()=>{release();vscode.postMessage({type:'select',id:select.value
 for(const button of document.querySelectorAll<HTMLButtonElement>('[data-action]')) button.onclick=()=>{
   if(button.dataset.action==='zoomIn') {zoom=Math.min(3,zoom+0.25);fit();}
   else if(button.dataset.action==='zoomOut') {zoom=Math.max(0.25,zoom-0.25);fit();}
+  else if(button.dataset.action==='astrobox'){savePort();if(!portError.hidden)return;if(portSaving){pendingInstall=true;return;}post('action',{action:'astrobox'});}
   else post('action',{action:button.dataset.action});
 };
 window.onmessage=e=>{
   const m=e.data;
+  if(m.type==='astroboxPort'){
+    savedPort=String(m.port??'');
+    if(m.saved||(!portSaving&&document.activeElement!==portInput))portInput.value=savedPort;
+    if(m.saved){portSaving=false;portInput.disabled=false;}
+    portInput.setCustomValidity(m.error??'');portError.textContent=m.error??'';portError.hidden=!m.error;
+    if(m.saved&&pendingInstall){pendingInstall=false;if(!m.error)post('action',{action:'astrobox'});}
+    return;
+  }
   if(m.type==='release') {release();return;}
   if(m.type==='devices') {
     select.replaceChildren(...m.devices.map((d:any)=>{const option=document.createElement('option');option.value=d.id;option.textContent=`${d.name} · ${d.state==='running'?t('Running','运行中'):d.state==='unknown'?t('Unknown','未知'):t('Stopped','已停止')}`;return option;}));

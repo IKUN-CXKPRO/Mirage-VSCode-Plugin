@@ -5,6 +5,7 @@ import {DeviceManager} from '../core/DeviceManager';
 import {Settings,Device} from '../core/models';
 import {endpoints} from '../core/MirageLibrary';
 import {VncBridge} from '../protocol/VncBridge';
+import {astroBoxOrigin} from '../services/AstroBoxClient';
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 export class SimulatorViewProvider implements vscode.WebviewViewProvider,vscode.Disposable {
   private view?:vscode.WebviewView;private bridge?:VncBridge;private generation='';private signature='';
@@ -12,7 +13,7 @@ export class SimulatorViewProvider implements vscode.WebviewViewProvider,vscode.
   lastFrame?:{width:number;height:number};private manualConnect=false;private screenshot?:{request:string;uri:vscode.Uri;generation:string};
   private updates:Promise<void>=Promise.resolve();
   private listener=()=>void this.update().catch(this.report);
-  constructor(private context:vscode.ExtensionContext,private manager:DeviceManager,private settings:()=>Settings,private action:(name:string,id?:string)=>Promise<void>,private report:(e:unknown)=>void) {manager.on('change',this.listener);}
+  constructor(private context:vscode.ExtensionContext,private manager:DeviceManager,private settings:()=>Settings,private action:(name:string,id?:string)=>Promise<void>,private report:(e:unknown)=>void) {manager.on('change',this.listener);context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e=>{if(e.affectsConfiguration('mirage.astrobox.apiUrl'))this.sendAstroBoxPort();}));}
   resolveWebviewView(view:vscode.WebviewView) {
     this.view=view;this.ready=false;this.signature='';
     view.webview.options={enableScripts:true,localResourceRoots:[vscode.Uri.joinPath(this.context.extensionUri,'out')]};
@@ -63,9 +64,23 @@ export class SimulatorViewProvider implements vscode.WebviewViewProvider,vscode.
     const request=randomBytes(16).toString('hex');this.screenshot={request,uri,generation};
     void this.view.webview.postMessage({type:'capture',request,generation});
   }
+  private astroBoxPort():string {
+    try{const url=new URL(astroBoxOrigin(vscode.workspace.getConfiguration('mirage').get<string>('astrobox.apiUrl','')));return url.port||(url.protocol==='https:'?'443':'80');}catch{return '';}
+  }
+  private sendAstroBoxPort(error?:string,saved=false){void this.view?.webview.postMessage({type:'astroboxPort',port:this.astroBoxPort(),error,saved});}
+  private async saveAstroBoxPort(port:unknown){
+    try{
+      if(typeof port!=='number'||!Number.isInteger(port)||port<1||port>65535)throw new Error(vscode.l10n.t('Enter a port between 1 and 65535.'));
+      const config=vscode.workspace.getConfiguration('mirage');
+      const url=new URL(astroBoxOrigin(config.get<string>('astrobox.apiUrl','')));url.port=String(port);
+      await config.update('astrobox.apiUrl',url.origin,vscode.ConfigurationTarget.Global);
+      this.sendAstroBoxPort(undefined,true);
+    }catch(e){this.sendAstroBoxPort(e instanceof Error?e.message:String(e),true);}
+  }
   private async receive(m:any) {
     if(!m||typeof m.type!=='string')return;
-    if(m.type==='ready'){if(typeof m.origin!=='string'||m.origin.length>512)return;this.origin=m.origin;this.ready=true;await this.update();return;}
+    if(m.type==='setAstroBoxPort'){await this.saveAstroBoxPort(m.port);return;}
+    if(m.type==='ready'){if(typeof m.origin!=='string'||m.origin.length>512)return;this.origin=m.origin;this.ready=true;this.sendAstroBoxPort();await this.update();return;}
     if(m.type==='select'){if(typeof m.id==='string'){this.manualConnect=false;this.manager.select(m.id);}return;}
     if(m.type==='action'&&['refresh','settings','help','astrobox'].includes(m.action)){await this.action(m.action);return;}
     if(m.generation!==this.generation||m.id!==this.displayID||m.id!==this.manager.selected)return;
@@ -94,7 +109,7 @@ export class SimulatorViewProvider implements vscode.WebviewViewProvider,vscode.
     const nonce=randomBytes(24).toString('base64');
     const zh=vscode.env.language.startsWith('zh'),t=(en:string,cn:string)=>zh?cn:en;
     const button=(action:string,en:string,cn:string)=>`<button data-action="${action}" title="${t(en,cn)}">${t(en,cn)}</button>`;
-    return `<!DOCTYPE html><html lang="${escape(vscode.env.language)}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; connect-src ws://127.0.0.1:*;"><link rel="stylesheet" href="${uri('style.css')}"></head><body><header><select id="devices" aria-label="${t('Device','设备')}"></select>${button('refresh','Refresh','刷新')}</header><div id="details"></div><div id="connection" role="status"></div><div id="stage"><div id="shell"><canvas id="screen" hidden tabindex="0" aria-label="${t('Device touchscreen','设备触屏')}"></canvas></div></div><div id="profileWarning"></div><div id="keys" role="toolbar" aria-label="${t('Hardware keys','硬件按键')}"></div><footer class="toolbar">${button('start','Start','启动')}${button('stop','Stop','停止')}${button('restart','Restart','重启')}${button('reconnect','Reconnect','重连')}${button('screenshot','Capture','截图')}${button('logs','Logs','日志')}${button('astrobox','Install','安装')}${button('zoomOut','−','−')}${button('zoomIn','+','+')}${button('help','Layout','布局')}</footer><script nonce="${nonce}" src="${uri('webview.js')}"></script></body></html>`;
+    return `<!DOCTYPE html><html lang="${escape(vscode.env.language)}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; connect-src ws://127.0.0.1:*;"><link rel="stylesheet" href="${uri('style.css')}"></head><body><header><select id="devices" aria-label="${t('Device','设备')}"></select>${button('refresh','Refresh','刷新')}</header><div id="details"></div><div id="connection" role="status"></div><div id="stage"><div id="shell"><canvas id="screen" hidden tabindex="0" aria-label="${t('Device touchscreen','设备触屏')}"></canvas></div></div><div id="profileWarning"></div><div id="keys" role="toolbar" aria-label="${t('Hardware keys','硬件按键')}"></div><div class="astrobox-port"><label for="astroboxPort">${t('AstroBox API port:','AstroBox API端口:')}</label><input id="astroboxPort" type="number" inputmode="numeric" min="1" max="65535" step="1" value="${escape(this.astroBoxPort())}" title="${t('Press Enter or leave the field to save','按回车或移开焦点保存')}" aria-describedby="astroboxPortError"></div><div id="astroboxPortError" role="status" hidden></div><footer class="toolbar">${button('start','Start','启动')}${button('stop','Stop','停止')}${button('restart','Restart','重启')}${button('reconnect','Reconnect','重连')}${button('screenshot','Capture','截图')}${button('logs','Logs','日志')}${button('astrobox','Install','安装')}${button('zoomOut','−','−')}${button('zoomIn','+','+')}${button('help','Layout','布局')}</footer><script nonce="${nonce}" src="${uri('webview.js')}"></script></body></html>`;
   }
   dispose(){this.disposed=true;this.manager.off('change',this.listener);void this.detach();}
 }

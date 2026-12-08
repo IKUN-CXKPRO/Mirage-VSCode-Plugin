@@ -36,5 +36,6 @@
   "Failed": "Failed",
   "Canceled": "Canceled",
   "Paused": "Paused",
-  "Idle": "Idle"
+  "Idle": "Idle",
+  "Enter a port between 1 and 65535.": "Enter a port between 1 and 65535."
 }
