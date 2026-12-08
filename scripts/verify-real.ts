@@ -15,8 +15,9 @@ const delay=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 (globalThis as any).WebSocket=class extends WebSocket {constructor(url:string){super(url,{origin:'http://mirage.verify'});}};
 (globalThis as any).ImageData=class {constructor(public data:Uint8ClampedArray,public width:number,public height:number){}};
 class Canvas {
-  width=0;height=0;frames=0;pixels:Uint8Array=new Uint8Array();
-  getContext(){return {putImageData:(image:any,x:number,y:number)=>{if(this.pixels.length!==this.width*this.height*4)this.pixels=new Uint8Array(this.width*this.height*4);for(let row=0;row<image.height;row++)this.pixels.set(image.data.subarray(row*image.width*4,(row+1)*image.width*4),((y+row)*this.width+x)*4);this.frames++;},drawImage:()=>{throw new Error('CopyRect not expected from raw QEMU');}};}
+  ownerDocument={createElement:()=>new Canvas()};
+  width=0;height=0;frames=0;maxColoured=0;bestPixels?:Uint8Array;pixels:Uint8Array=new Uint8Array();
+  getContext(){return {putImageData:(image:any,x:number,y:number)=>{if(this.pixels.length!==this.width*this.height*4)this.pixels=new Uint8Array(this.width*this.height*4);for(let row=0;row<image.height;row++)this.pixels.set(image.data.subarray(row*image.width*4,(row+1)*image.width*4),((y+row)*this.width+x)*4);this.frames++;let coloured=0;for(let i=0;i<this.pixels.length;i++)if(i%4!==3&&this.pixels[i])coloured++;if(coloured>this.maxColoured){this.maxColoured=coloured;this.bestPixels=new Uint8Array(this.pixels);}},drawImage:(source:Canvas,...args:number[])=>{if(args.length!==2)throw new Error('Unexpected CopyRect in probe');this.pixels=new Uint8Array(source.pixels);this.frames++;this.maxColoured=source.maxColoured;this.bestPixels=source.bestPixels;}};}
 }
 const settings:Settings={libraryPath:process.env.MIRAGE_LIBRARY??'',sourcePath:process.env.MIRAGE_SOURCE??'',cliPath:'',executablePath:'',autoConnect:true,autoReconnect:true,showDeviceFrame:true,historyLines:1000,maxFps:30,pauseWhenHidden:true};
 async function attach(d:Device){const bridge=new VncBridge(endpoints(d.runtime!,d.id).vnc,'http://mirage.verify');const url=await bridge.start(),canvas=new Canvas();const states:string[]=[];const rfb=new Rfb(url,canvas as any,30,s=>states.push(s),()=>{});return {bridge,canvas,states,rfb,dispose(){rfb.dispose();bridge.dispose();}};}
@@ -42,8 +43,8 @@ async function main(){
     a.rfb.pointer(x,y,true);await delay(700);a.rfb.pointer(x,y,false);await delay(300);
     a.rfb.pointer(x,y,true);for(let n=0;n<12;n++){a.rfb.pointer(x,y-n*5,true);await delay(25);}a.rfb.pointer(x,y-60,false);await delay(400);
     let logBytes=0;const reader=new LogReader(path.join(running[0].directory,'Logs/console.log'),1000,s=>logBytes+=Buffer.byteLength(s));await reader.poll();reader.dispose();assert.ok(logBytes>0);
-    const report={libraryDevices:devices.length,running:running.length,profiles:devices.filter(d=>d.profile).length,sharedClients:2,framebuffer:[a.canvas.width,a.canvas.height],frames:[a.canvas.frames,b.canvas.frames],otherDeviceFrames:other?.canvas.frames,colouredPixels:a.canvas.pixels.filter((v,i)=>i%4!==3&&v!==0).length,frameHash:createHash('sha256').update(a.canvas.pixels).digest('hex'),realLogBytes:logBytes,qmpStatus:status.status,gesturesSent:['tap','long-press','drag'],pidsUnchanged:(await library.devices()).filter(d=>d.runtime).map(d=>d.runtime!.pid)};
-    await fs.mkdir('.local',{recursive:true});await fs.writeFile('.local/real-rfb-frame.png',png(a.canvas));await fs.writeFile('.local/real-validation.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+    const report={libraryDevices:devices.length,running:running.length,profiles:devices.filter(d=>d.profile).length,sharedClients:2,framebuffer:[a.canvas.width,a.canvas.height],frames:[a.canvas.frames,b.canvas.frames],otherDeviceFrames:other?.canvas.frames,maxColouredPixels:a.canvas.maxColoured,colouredPixels:a.canvas.pixels.filter((v,i)=>i%4!==3&&v!==0).length,frameHash:createHash('sha256').update(a.canvas.pixels).digest('hex'),realLogBytes:logBytes,qmpStatus:status.status,gesturesSent:['tap','long-press','drag'],pidsUnchanged:(await library.devices()).filter(d=>d.runtime).map(d=>d.runtime!.pid)};
+    await fs.mkdir('.local',{recursive:true});if(a.canvas.bestPixels)a.canvas.pixels=a.canvas.bestPixels;await fs.writeFile('.local/real-rfb-frame.png',png(a.canvas));await fs.writeFile('.local/real-validation.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
   } finally{a.dispose();b.dispose();other?.dispose();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -13,7 +13,8 @@ const delay=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 async function main(){
  const defaults:Settings={libraryPath:'',cliPath:'',sourcePath:'',executablePath:'',autoConnect:true,autoReconnect:true,showDeviceFrame:true,historyLines:100,maxFps:30,pauseWhenHidden:true};
  const baseline=await MirageLibrary.open(defaults),original=await baseline.devices(),running=original.find(d=>d.runtime)!;assert.ok(running);
- const record=await readJSON(path.join(running.directory,'device.json'));
+ const target=process.env.MIRAGE_TEST_KEYS?original.find(d=>d.profile?.buttons.length):running;assert.ok(target);
+ const record=await readJSON(path.join(target.directory,'device.json'));
  await fs.mkdir('.local',{recursive:true});const root=await fs.mkdtemp(path.resolve('.local/lifecycle-'));
  await fs.symlink(path.join(baseline.root,'Firmwares'),path.join(root,'Firmwares'),'dir');
  const settings={...defaults,libraryPath:root,executablePath:running.runtime!.qemu};
