@@ -8,3 +8,7 @@
 - P5: localization, tests, actual VM and extension-host verification, docs, CI, installable VSIX.
 
 Acceptance evidence and remaining limitations are maintained in docs/VALIDATION.md. Completion means evidence, not merely an implemented checkbox.
+
+## Current delivery: 0.1.1
+
+P0–P4 core implementation and macOS real-device integration are in place. P5 includes bilingual UI, CI definition, package/install validation and regression tests. Cross-platform/editor execution, native sidebar placement observation, high-FPS visual retest on the user's exact page, and long-running performance acceptance remain open; see docs/VALIDATION.md. The 0.1.1 renderer addresses the reported partial-update tearing with atomic framebuffer presentation.
