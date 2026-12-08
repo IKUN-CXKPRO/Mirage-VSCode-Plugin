@@ -10,6 +10,10 @@ export interface AstroBoxTask {taskId:string;deviceId:string;status:string;progr
 export class AstroBoxApiError extends Error {
   constructor(public status:number,public code:string,message:string){super(message);}
 }
+export const DEFAULT_ASTROBOX_API_URL='http://127.0.0.1:10721';
+export function configuredAstroBoxOrigin(value:unknown):string {
+  return astroBoxOrigin(typeof value==='string'&&value.trim()?value.trim():DEFAULT_ASTROBOX_API_URL);
+}
 export function astroBoxOrigin(value:string):string {
   const url=new URL(value);
   if(!['http:','https:'].includes(url.protocol)||!['127.0.0.1','[::1]','localhost'].includes(url.hostname)||url.username||url.password||url.search||url.hash||url.pathname!=='/')throw new Error('AstroBox API must use a loopback HTTP(S) origin. / AstroBox API 地址必须是本机回环 HTTP(S) 地址。');

@@ -1,15 +1,15 @@
 import * as vscode from 'vscode';
 import {basename} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
-import {AstroBoxClient,AstroBoxTask,AstroBoxApiError,astroBoxOrigin} from './AstroBoxClient';
+import {AstroBoxClient,AstroBoxTask,AstroBoxApiError,configuredAstroBoxOrigin} from './AstroBoxClient';
 
 export class AstroBoxIntegration implements vscode.Disposable {
   private client?:AstroBoxClient;private operations=new Set<AbortController>();private installing=false;private disposed=false;
   private output=vscode.window.createOutputChannel('Mirage: AstroBox');
   constructor(private context:vscode.ExtensionContext){}
   private api():AstroBoxClient {
-    const origin=vscode.workspace.getConfiguration('mirage').get<string>('astrobox.apiUrl','');
-    if(this.client?.origin!==astroBoxOrigin(origin))this.client=undefined;
+    const origin=configuredAstroBoxOrigin(vscode.workspace.getConfiguration('mirage').get('astrobox.apiUrl'));
+    if(this.client?.origin!==origin)this.client=undefined;
     return this.client??=new AstroBoxClient(origin,this.context.secrets,()=>{
       void vscode.window.showInformationMessage(vscode.l10n.t('Approve the “Mirage for VS Code” pairing request in AstroBox to continue.'));
     });

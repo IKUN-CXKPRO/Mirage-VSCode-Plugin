@@ -7,6 +7,7 @@ let rfb:Rfb|undefined, device:any, generation='',win=false,zoom=1,profile:any;
 let down=false,last={x:0,y:0},lastMove=0,wheelTimer:ReturnType<typeof setTimeout>|undefined;
 let pressedKeys=new Set<string>();
 const portInput=$<HTMLInputElement>('astroboxPort'),portError=$('astroboxPortError');
+if(!portInput.value)portInput.value=portInput.dataset.defaultPort!;
 let savedPort=portInput.value,portSaving=false,pendingInstall=false;
 const zh=document.documentElement.lang.startsWith('zh');
 const t=(en:string,cn:string)=>zh?cn:en;
@@ -63,7 +64,7 @@ for(const button of document.querySelectorAll<HTMLButtonElement>('[data-action]'
 window.onmessage=e=>{
   const m=e.data;
   if(m.type==='astroboxPort'){
-    savedPort=String(m.port??'');
+    savedPort=String(m.port||portInput.dataset.defaultPort);
     if(m.saved||(!portSaving&&document.activeElement!==portInput))portInput.value=savedPort;
     if(m.saved){portSaving=false;portInput.disabled=false;}
     portInput.setCustomValidity(m.error??'');portError.textContent=m.error??'';portError.hidden=!m.error;
